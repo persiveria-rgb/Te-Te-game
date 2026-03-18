@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة الأرنب والذئب</title>
+<style>
+  body { margin:0; overflow:hidden; background:#0b1a0b; }
+  canvas { display:block; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;let rabbit = { x:100, y:200, size:20, speed:4 }; let wolf = { x:50, y:200, size:30, speed:2.5 }; let stars = []; let gameOver = false; let messages = [ "أركض يا أرنب أركض", "لا تدعني أمسك بك", "أسرع يا أرنب", "أرنب وديع" ]; let currentMessage = messages[0];
+
+for(let i=0;i<5;i++){ stars.push({ x:Math.random()*canvas.width, y:Math.random()*canvas.height, size:10 }); }
+
+window.addEventListener("keydown", e => { if(e.key === "ArrowUp") rabbit.y -= rabbit.speed; if(e.key === "ArrowDown") rabbit.y += rabbit.speed; if(e.key === "ArrowLeft") rabbit.x -= rabbit.speed; if(e.key === "ArrowRight") rabbit.x += rabbit.speed; });
+
+function drawRabbit(){ ctx.fillStyle = "white"; ctx.beginPath(); ctx.arc(rabbit.x, rabbit.y, rabbit.size, 0, Math.PI*2); ctx.fill(); }
+
+function drawWolf(){ ctx.fillStyle = "black"; ctx.beginPath(); ctx.arc(wolf.x, wolf.y, wolf.size, 0, Math.PI*2); ctx.fill(); }
+
+function drawStars(){ ctx.fillStyle = "yellow"; stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill(); }); }
+
+function update(){ if(gameOver) return;
+
+// الذئب يطارد الأرنب let dx = rabbit.x - wolf.x; let dy = rabbit.y - wolf.y; let dist = Math.sqrt(dxdx + dydy); wolf.x += dx/dist * wolf.speed; wolf.y += dy/dist * wolf.speed;
+
+// التقاط النجوم stars.forEach((s, i) => { let d = Math.hypot(rabbit.x - s.x, rabbit.y - s.y); if(d < rabbit.size + s.size){ rabbit.speed += 0.5; stars.splice(i,1); } });
+
+// تغيير الرسائل if(dist < 300) currentMessage = messages[1]; if(dist < 200) currentMessage = messages[2]; if(dist < 120) currentMessage = messages[3];
+
+// نهاية اللعبة if(dist < rabbit.size + wolf.size){ gameOver = true; } }
+
+function drawText(){ ctx.fillStyle = "white"; ctx.font = "20px Arial"; ctx.fillText(currentMessage, 20, 40); }
+
+function drawGameOver(){ ctx.fillStyle = "red"; ctx.font = "40px Arial"; ctx.fillText("أمسكت بك يا أرنب", canvas.width/2 - 150, canvas.height/2); }
+
+function loop(){ ctx.clearRect(0,0,canvas.width,canvas.height); drawStars(); drawRabbit(); drawWolf(); drawText(); update();
+
+if(gameOver) drawGameOver();
+
+requestAnimationFrame(loop); }
+
+loop(); </script>
+
+</body>
+</html>
